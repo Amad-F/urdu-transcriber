@@ -1,0 +1,36 @@
+# Defaults for python -m transcriber. Command-line flags override these.
+
+asr:
+  # tiny | base | small | medium | large-v3 | large-v3-turbo
+  model: large-v3
+  # cpu, or cuda if you have an NVIDIA GPU
+  device: cpu
+  # int8 is the fastest option on CPU; use float16 on a GPU
+  compute_type: int8
+  language: ur
+
+  beam_size: 5
+  best_of: 5
+
+  # Feeding the previous text back in helps short clips but makes long recordings drift
+  # and repeat themselves, so it's off by default.
+  condition_on_previous_text: false
+  word_timestamps: false
+
+  # Voice activity detection skips silence and music, which is where Whisper tends to hallucinate.
+  vad_filter: true
+  vad_min_silence_ms: 700
+
+  # Optional: a sentence of in-domain Urdu (names, technical terms) to steer spelling.
+  initial_prompt:
+
+postprocess:
+  normalize_urdu: true
+  paragraph_max_gap: 3.0   # seconds of silence that start a new paragraph
+  paragraph_max_chars: 400
+
+output:
+  dir: outputs
+  # html = interactive transcript with the audio built in (click a paragraph to jump to it)
+  formats: [txt, srt, docx, html]
+  rtl_docx: true

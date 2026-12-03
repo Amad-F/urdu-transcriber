@@ -1,0 +1,3 @@
+# Optional: speaker labels. Install after requirements.txt.
+# Needs a Hugging Face token (HF_TOKEN in .env) with access to the pyannote models - see README.
+whisperx>=3.3

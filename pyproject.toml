@@ -1,0 +1,19 @@
+[project]
+name = "urdu-transcriber"
+version = "1.1.0"
+description = "Long-form Urdu transcription with Whisper on a CPU, with speaker labels, RTL Word export and WER evaluation."
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# the embedded HTML/CSS/JS template has long lines
+"transcriber/viewer.py" = ["E501"]

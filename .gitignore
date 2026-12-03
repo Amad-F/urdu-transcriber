@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Audio, video and generated transcripts stay local
+data/*
+!data/input/
+data/input/*
+!data/input/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.wav
+*.mp3
+*.mp4
+*.m4a
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
