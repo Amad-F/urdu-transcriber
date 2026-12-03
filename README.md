@@ -12,7 +12,7 @@ Turns long Urdu recordings (lectures, meetings, interviews, often two hours or m
 
 ## Why
 
-At atomcamp we had hours of recorded Urdu sessions and no practical way to search or reuse them. Commercial transcription services handle Urdu poorly and charge per minute, and most open-source tooling assumes English and a GPU. I wanted something that would run overnight on a mid-range laptop and produce text people could actually read.
+At atomcamp we had hours of recorded Urdu sessions and no practical way to search or reuse them. Commercial transcription services handle Urdu poorly and charge per minute, and most open-source tooling assumes English and a GPU. I wanted something that would run overnight on a mid-range laptop and produce text people could actually read, so I built this in August 2025, and we used it to transcribe atomcamp's recorded Urdu sessions. It was developed in a private atomcamp repository and uploaded here later (December 2026) as a clean copy without any internal recordings, which is why the history starts with a single commit.
 
 Getting usable output took more than calling Whisper:
 
