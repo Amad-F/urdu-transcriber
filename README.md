@@ -18,7 +18,7 @@ Getting usable output took more than calling Whisper:
 
 - **Long recordings drift.** With default settings, Whisper feeds its own previous output back in as context, and on a two-hour file it eventually starts repeating itself or inventing text. Turning that off (`condition_on_previous_text: false`) and using voice activity detection to skip silence and music fixed most of it.
 - **Urdu text comes out in mixed encodings.** Whisper switches between Arabic and Urdu code points for letters that look identical (ي/ی, ك/ک, ه/ہ). The text looks fine on screen but breaks search and word counts. `transcriber/text.py` normalises these to the standard Urdu forms.
-- **Word documents need to be right to left.** A plain `python-docx` export puts Urdu in a left-to-right paragraph, so punctuation ends up on the wrong side. The exporter sets the bidi flags so Word lays it out properly.
+- **Word documents need to be right to left.** A plain `python-docx` export puts Urdu in a left-to-right paragraph, so punctuation ends up on the wrong side. The exporter marks paragraphs and runs as right to left, and sets the complex-script font and size, which is what Word actually uses for Urdu text.
 - **A transcript is only useful if you can check it.** Every transcript comes with an HTML viewer that plays the recording alongside the text, so a wrong word can be checked against the audio in one click.
 - **Subtitles and reading need different granularity.** SRT files use Whisper's short segments so captions stay on screen for a sensible time. The TXT and DOCX files merge segments into paragraphs, starting a new paragraph after a pause or when the speaker changes.
 
@@ -144,20 +144,19 @@ ruff check .
 pytest
 ```
 
-37 tests, all passing on Python 3.10 and 3.12. They don't download Whisper, so CI runs them in seconds:
+41 tests, run on Python 3.10 and 3.12. They don't download Whisper, so CI runs them in seconds:
 
 | File | Tests | Covers |
 |---|---|---|
 | `test_metrics.py` | 10 | edit distance, WER/CER, corpus-level weighting |
 | `test_cli.py` | 5 | flags over config, defaults, the shipped config, file names containing dots, `--version` |
-| `test_export.py` | 5 | timestamps, SRT format and line wrapping, TXT, right-to-left DOCX |
+| `test_export.py` | 7 | timestamps, SRT format and line wrapping, TXT, right-to-left DOCX with the Urdu font applied |
 | `test_postprocess.py` | 5 | paragraph merging on pauses, length and speaker changes |
 | `test_text.py` | 5 | Arabic-to-Urdu letter forms, tatweel, scoring normalisation |
 | `test_evaluate.py` | 3 | manifest reading and the benchmark loop with a fake model |
 | `test_viewer.py` | 3 | the HTML viewer, including transcript text that tries to break out of the page |
+| `test_diarize.py` | 2 | config.yml decoding settings are passed on to WhisperX |
 | `test_audio.py` | 1 | converted audio is reused only while the source is unchanged |
-
-The full CLI and the viewer (click to seek, highlighting, search) were also run end to end with a stand-in model and real audio from FFmpeg.
 
 ## Limitations
 

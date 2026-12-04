@@ -31,6 +31,6 @@ postprocess:
 
 output:
   dir: outputs
-  # html = interactive transcript with the audio built in (click a paragraph to jump to it)
+  # html = interactive transcript that plays the converted audio (click a paragraph to jump to it)
   formats: [txt, srt, docx, html]
   rtl_docx: true

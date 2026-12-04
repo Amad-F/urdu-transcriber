@@ -1,4 +1,4 @@
-"""Interactive HTML transcript: one self-contained file with the audio player built in.
+"""Interactive HTML transcript: one HTML file with an audio player for the converted recording.
 
 Click any paragraph to jump to that moment in the recording, see the paragraph being spoken
 highlighted as the audio plays, and search the whole transcript. Handy for checking a
