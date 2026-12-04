@@ -95,7 +95,7 @@ cp .env.example .env              # add HF_TOKEN
 python -m transcriber --input interview.mp3 --diarize --max-speakers 2
 ```
 
-Diarization uses [WhisperX](https://github.com/m-bain/whisperX) for word-level alignment and [pyannote](https://github.com/pyannote/pyannote-audio) to work out who spoke when. The pyannote models are gated, so you need a free Hugging Face token and to accept the terms on the [speaker-diarization-3.1](https://huggingface.co/pyannote/speaker-diarization-3.1) and [segmentation-3.0](https://huggingface.co/pyannote/segmentation-3.0) model pages. If word alignment isn't available, speakers are assigned per segment instead.
+Diarization uses [WhisperX](https://github.com/m-bain/whisperX) for word-level alignment and [pyannote](https://github.com/pyannote/pyannote-audio) to work out who spoke when. The pyannote model is gated, so you need a free Hugging Face token and to accept the terms on the [speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) model page (the default in WhisperX 3.8, which `requirements-diarization.txt` pins). If word alignment isn't available, speakers are assigned per segment instead.
 
 ## Measuring accuracy
 
@@ -144,7 +144,7 @@ ruff check .
 pytest
 ```
 
-43 tests, run on Python 3.10 and 3.12. They don't download Whisper, so CI runs them in seconds:
+43 tests, run on Python 3.10, 3.12 and 3.13 (the version Google Colab uses). They don't download Whisper, so CI runs them in seconds:
 
 | File | Tests | Covers |
 |---|---|---|

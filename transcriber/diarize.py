@@ -1,7 +1,7 @@
 """Speaker labels with WhisperX (forced alignment) and pyannote (diarization).
 
 Optional: needs `pip install -r requirements-diarization.txt` and a Hugging Face token
-with access to the pyannote speaker-diarization models (see README).
+with access to pyannote/speaker-diarization-community-1 (see README).
 """
 
 import inspect

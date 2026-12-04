@@ -1,3 +1,4 @@
 # Optional: speaker labels. Install after requirements.txt.
 # Needs a Hugging Face token (HF_TOKEN in .env) with access to the pyannote models - see README.
-whisperx>=3.3
+# 3.8 uses pyannote 4 and the speaker-diarization-community-1 model. It installs its own torch 2.8.
+whisperx>=3.8,<3.9
