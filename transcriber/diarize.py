@@ -7,6 +7,7 @@ with access to the pyannote speaker-diarization models (see README).
 import inspect
 
 from . import log
+from .asr import ASRSettings
 
 
 def _diarization_pipeline(token: str, device: str):
@@ -21,12 +22,24 @@ def _diarization_pipeline(token: str, device: str):
     return DiarizationPipeline(**{token_arg: token, "device": device})
 
 
+def asr_options(settings: ASRSettings) -> dict:
+    """The decoding settings from config.yml, in the form WhisperX expects.
+
+    WhisperX runs its own VAD, so vad_filter and vad_min_silence_ms don't apply here.
+    """
+    options = {
+        "beam_size": settings.beam_size,
+        "best_of": settings.best_of,
+        "condition_on_previous_text": settings.condition_on_previous_text,
+    }
+    if settings.initial_prompt:
+        options["initial_prompt"] = settings.initial_prompt
+    return options
+
+
 def transcribe_with_speakers(
     audio_path: str,
-    model: str,
-    device: str,
-    compute_type: str,
-    language: str,
+    settings: ASRSettings,
     hf_token: str,
     min_speakers: int | None = None,
     max_speakers: int | None = None,
@@ -34,8 +47,11 @@ def transcribe_with_speakers(
 ) -> tuple[list[dict], dict]:
     import whisperx
 
+    model, device, language = settings.model, settings.device, settings.language
     log.info(f"Loading WhisperX {model}")
-    asr = whisperx.load_model(model, device, compute_type=compute_type, language=language)
+    asr = whisperx.load_model(
+        model, device, compute_type=settings.compute_type, language=language, asr_options=asr_options(settings)
+    )
     audio = whisperx.load_audio(audio_path)
 
     log.info("Transcribing")

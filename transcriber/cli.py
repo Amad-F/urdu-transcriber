@@ -106,14 +106,7 @@ def main(argv: list[str] | None = None) -> None:
         except ImportError as exc:
             raise SystemExit("Diarization needs extra packages: pip install -r requirements-diarization.txt") from exc
         segments, meta = transcribe_with_speakers(
-            str(wav),
-            settings.model,
-            settings.device,
-            settings.compute_type,
-            settings.language,
-            token,
-            min_speakers=args.min_speakers,
-            max_speakers=args.max_speakers,
+            str(wav), settings, token, min_speakers=args.min_speakers, max_speakers=args.max_speakers
         )
     else:
         model = load_model(settings)
