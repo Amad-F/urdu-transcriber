@@ -102,7 +102,7 @@ Diarization uses [WhisperX](https://github.com/m-bain/whisperX) for word-level a
 The repo includes a benchmark against the Urdu test set of Google's [FLEURS](https://huggingface.co/datasets/google/fleurs) dataset (sentences read aloud by native speakers, CC BY 4.0):
 
 ```bash
-python scripts/fetch_fleurs.py --limit 200      # downloads clips, writes data/fleurs_ur/manifest.tsv
+python scripts/fetch_fleurs.py                  # downloads the 299 test clips, writes data/fleurs_ur/manifest.tsv
 python -m transcriber.evaluate --manifest data/fleurs_ur/manifest.tsv --models small medium large-v3
 ```
 
@@ -115,6 +115,20 @@ For each model this prints:
 Before scoring, both the reference and the transcript go through the same normalisation: letter forms unified, optional diacritics and punctuation removed, Urdu digits converted to Western ones. Without this, a model loses points for writing ۔ instead of . or for an optional zabar. Every utterance's reference and hypothesis are saved to `outputs/eval_results.csv` so the errors can be inspected, not just counted.
 
 Any other test set works too: the manifest is a TSV with `audio` and `text` columns.
+
+### Results
+
+The full FLEURS Urdu test set (299 clips), run on a Google Colab T4 GPU with `float16`:
+
+| Model | WER | CER |
+|---|---|---|
+| small | 36.8% | 14.8% |
+| medium | 27.8% | 10.9% |
+| large-v3 | 20.5% | 7.7% |
+
+On CPU (Colab, `int8`), `small` scored 34.3% WER and 14.0% CER on the first 50 clips (8.7 minutes of audio), with a real-time factor of 0.91. The same 50 clips on the GPU scored 34.6% and 13.7%, so int8 quantisation costs essentially no accuracy. Every clip's normalised reference and transcript is in [`docs/fleurs_ur_test_results.csv`](docs/fleurs_ur_test_results.csv).
+
+CER is far lower than WER for every model. For large-v3, about half of the substituted words differ from the reference by a single letter, often letters that sound the same in Urdu (س/ص, ک/ق, ا/ع) or accepted alternative spellings (لئے/لیے, انھیں/انہیں). Each of those counts as a whole wrong word in WER but only one character in CER, which is why both are reported.
 
 ## Project layout
 
