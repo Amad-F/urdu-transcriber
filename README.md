@@ -144,7 +144,7 @@ ruff check .
 pytest
 ```
 
-41 tests, run on Python 3.10 and 3.12. They don't download Whisper, so CI runs them in seconds:
+43 tests, run on Python 3.10 and 3.12. They don't download Whisper, so CI runs them in seconds:
 
 | File | Tests | Covers |
 |---|---|---|
@@ -156,7 +156,7 @@ pytest
 | `test_evaluate.py` | 3 | manifest reading and the benchmark loop with a fake model |
 | `test_viewer.py` | 3 | the HTML viewer, including transcript text that tries to break out of the page |
 | `test_diarize.py` | 2 | config.yml decoding settings are passed on to WhisperX |
-| `test_audio.py` | 1 | converted audio is reused only while the source is unchanged |
+| `test_audio.py` | 3 | decoding with FFmpeg, unreadable files, converted audio reused only while the source is unchanged |
 
 ## Limitations
 

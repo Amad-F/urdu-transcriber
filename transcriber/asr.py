@@ -4,6 +4,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import log
+from .audio import load_audio
 
 
 @dataclass
@@ -33,7 +34,7 @@ def transcribe(model, audio_path: str, settings: ASRSettings, show_progress: boo
     """Transcribe one file. Returns (segments, info) where each segment is {start, end, text, speaker}."""
     started = time.perf_counter()
     segments_iter, info = model.transcribe(
-        audio_path,
+        load_audio(audio_path),
         language=settings.language,
         beam_size=settings.beam_size,
         best_of=settings.best_of,

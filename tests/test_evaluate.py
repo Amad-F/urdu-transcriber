@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from transcriber import evaluate
+from transcriber import asr, evaluate
 from transcriber.asr import ASRSettings
 
 
@@ -54,6 +54,7 @@ def test_evaluate_model_end_to_end(tmp_path, monkeypatch):
     m = make_manifest(tmp_path, [("a.wav", "میں گھر جا رہا ہوں۔"), ("b.wav", "آپ کیسے ہیں؟")])
     fake = FakeModel({"a.wav": "میں گھر جا رہی", "b.wav": "آپ کیسے ہیں"})
     monkeypatch.setattr(evaluate, "load_model", lambda settings: fake)
+    monkeypatch.setattr(asr, "load_audio", lambda path: path)  # the clips are empty files; the fake reads the name
 
     out = tmp_path / "results.csv"
     with open(out, "w", encoding="utf-8", newline="") as f:

@@ -17,6 +17,27 @@ def require_ffmpeg() -> None:
         )
 
 
+def load_audio(path: Path | str, sample_rate: int = 16000):
+    """Decode any audio or video file to a mono float32 array at 16 kHz.
+
+    faster-whisper can decode files itself through PyAV, but newer PyAV releases dropped an
+    argument it passes to av.open() ("unexpected keyword argument 'metadata_errors'"). Decoding
+    with FFmpeg here and handing Whisper the samples keeps the pipeline independent of that.
+    """
+    import numpy as np
+
+    require_ffmpeg()
+    cmd = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+        "-i", str(path),
+        "-f", "s16le", "-ac", "1", "-ar", str(sample_rate), "-",
+    ]  # fmt: skip
+    result = subprocess.run(cmd, capture_output=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"FFmpeg could not read {path}: {result.stderr.decode(errors='replace').strip()}")
+    return np.frombuffer(result.stdout, np.int16).astype(np.float32) / 32768.0
+
+
 def to_wav_16k_mono(src: Path, out_dir: Path, overwrite: bool = False) -> Path:
     """Convert any audio/video file to 16 kHz mono WAV, the format Whisper was trained on.
 
