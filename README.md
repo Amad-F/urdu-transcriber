@@ -8,7 +8,7 @@ Turns long Urdu recordings (lectures, meetings, interviews, often two hours or m
 
 ![Interactive transcript viewer](docs/viewer.png)
 
-<sub>The interactive viewer (example text). Click any paragraph to jump to it in the recording; the paragraph being spoken is highlighted as it plays.</sub>
+<sub>The interactive viewer on 4 minutes 22 seconds of real Urdu speech: 25 clips from the FLEURS test set (CC BY 4.0) joined into one file and transcribed by large-v3 on a Colab T4. The transcript is the model's raw output, mistakes included. Click any paragraph to jump to it in the recording; the paragraph being spoken is highlighted as it plays.</sub>
 
 ## Why
 
@@ -67,13 +67,29 @@ This writes four files to `outputs/`:
 - `lecture.srt`: subtitles from Whisper's original segments
 - `lecture.docx`: a right-to-left Word document
 
-Paragraphs in the text file look like this:
+![Searching the transcript](docs/viewer-search.png)
+
+<sub>Searching the same transcript: matching paragraphs stay visible and the term is highlighted.</sub>
+
+Paragraphs in the text file look like this (from [`docs/example/fleurs_urdu_sample.txt`](docs/example/fleurs_urdu_sample.txt)):
 
 ```
-[00:00:00 - 00:00:14] آج ہم مشین لرننگ کی بنیادی باتوں پر بات کریں گے۔
+[00:00:00 - 00:00:30] تاہم اس نے مزید کہا کہ ان سے اس ذمہ داری کا نہ پوچھا جائے جو ان کی ترقی کے مرحلے ...
 
-[00:00:17 - 00:00:41] پہلا سوال یہ ہے کہ ڈیٹا کہاں سے آتا ہے...
+[00:00:30 - 00:01:00] کہ یہی ٹیم شکست دینے والی ہے یہاں اب بھی بہت سے مرد و خواتین زندہ ہیں ...
 ```
+
+### Trying it without your own recording
+
+FLEURS clips are short, so a script joins a few of them into one longer file of real Urdu speech:
+
+```bash
+python scripts/fetch_fleurs.py --limit 60
+python scripts/make_fleurs_sample.py           # 25 different sentences -> data/input/fleurs_urdu_sample.wav
+python -m transcriber --input data/input/fleurs_urdu_sample.wav
+```
+
+This is how the screenshots above were made. The text and HTML it produced are in [`docs/example/`](docs/example/) (the HTML opens without audio there, since recordings aren't committed).
 
 Common options:
 
@@ -145,7 +161,8 @@ transcriber/
   metrics.py      WER / CER (Levenshtein distance)
   evaluate.py     benchmark runner
 scripts/
-  fetch_fleurs.py downloads the FLEURS Urdu test split
+  fetch_fleurs.py        downloads the FLEURS Urdu test split
+  make_fleurs_sample.py  joins FLEURS clips into one longer recording
 config.yml        default settings
 tests/
 ```
