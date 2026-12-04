@@ -48,15 +48,47 @@ def write_srt(segments: list[dict], path: Path) -> Path:
     return path
 
 
+URDU_FONT = "Jameel Noori Nastaleeq"  # Word falls back to its default if it isn't installed
+
+
+def _set_urdu_font(style, size_pt: int) -> None:
+    """Set the font and size Word uses for Urdu.
+
+    Word draws Arabic-script text with the complex-script ("cs") font and size, not the normal
+    ones, so setting style.font.name and style.font.size alone leaves Urdu in the default font.
+    """
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    r_pr = style.element.get_or_add_rPr()
+    r_pr.get_or_add_rFonts().set(qn("w:cs"), URDU_FONT)
+    sz_cs = r_pr.find(qn("w:szCs"))
+    if sz_cs is None:
+        sz_cs = OxmlElement("w:szCs")
+        r_pr.append(sz_cs)
+    sz_cs.set(qn("w:val"), str(size_pt * 2))  # measured in half-points
+
+
+_AFTER_BIDI = (
+    "w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing", "w:mirrorIndents",
+    "w:suppressOverlap", "w:jc", "w:textDirection", "w:textAlignment", "w:textboxTightWrap",
+    "w:outlineLvl", "w:divId", "w:cnfStyle", "w:rPr", "w:sectPr", "w:pPrChange",
+)  # fmt: skip
+
+
 def _make_rtl(paragraph) -> None:
-    """Mark a python-docx paragraph and its runs as right-to-left so Word lays out Urdu correctly."""
+    """Mark a paragraph and its runs as right-to-left so Word lays out Urdu correctly.
+
+    No explicit alignment is set: a right-to-left paragraph already starts on the right.
+    """
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
 
     p_pr = paragraph._p.get_or_add_pPr()
     bidi = OxmlElement("w:bidi")
     bidi.set(qn("w:val"), "1")
-    p_pr.append(bidi)
+    # The schema fixes the order of paragraph properties; w:bidi goes before all of these.
+    p_pr.insert_element_before(bidi, *_AFTER_BIDI)
     for run in paragraph.runs:
         r_pr = run._r.get_or_add_rPr()
         rtl = OxmlElement("w:rtl")
@@ -71,8 +103,9 @@ def write_docx(paragraphs: list[dict], path: Path, title: str = "Transcript", rt
 
     doc = Document()
     style = doc.styles["Normal"]
-    style.font.name = "Jameel Noori Nastaleeq"  # falls back to the system default if not installed
+    style.font.name = URDU_FONT
     style.font.size = Pt(14)
+    _set_urdu_font(style, 14)
 
     heading = doc.add_heading(title, level=1)
     heading.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -89,7 +122,6 @@ def write_docx(paragraphs: list[dict], path: Path, title: str = "Transcript", rt
 
         body = doc.add_paragraph(p["text"])
         if rtl:
-            body.alignment = WD_ALIGN_PARAGRAPH.RIGHT
             _make_rtl(body)
 
     doc.save(str(path))
