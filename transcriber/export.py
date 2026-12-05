@@ -1,5 +1,6 @@
 """Write transcripts as plain text, SRT subtitles and right-to-left Word documents."""
 
+import math
 from pathlib import Path
 
 
@@ -21,10 +22,55 @@ def to_txt(paragraphs: list[dict]) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
-def to_srt(segments: list[dict], max_chars: int = 84) -> str:
-    """SRT from the original segments. Long segments are wrapped onto two lines so they stay readable on screen."""
+def split_long_segment(seg: dict, max_chars: int = 84, max_seconds: float = 7.0) -> list[dict]:
+    """Split a segment that is too long to read as one caption into several, at word boundaries.
+
+    Whisper sometimes returns a whole 30-second window as one segment, especially on speech with few pauses.
+    Times for the pieces are spread in proportion to their length in characters, which is close enough for
+    captions; exact word times would need word_timestamps, which roughly doubles decoding time on a CPU.
+    """
+    words = seg["text"].split()
+    duration = max(seg["end"] - seg["start"], 0.0)
+    pieces = max(math.ceil(len(seg["text"]) / max_chars), math.ceil(duration / max_seconds), 1)
+    pieces = min(pieces, len(words)) or 1
+    if pieces == 1:
+        return [seg]
+
+    # Balanced split: each word goes to the piece its midpoint falls in. If a piece still ends up over the
+    # limits (one long word can tip it over), try again with one more piece.
+    while True:
+        target = len(seg["text"]) / pieces
+        groups: list[list[str]] = [[] for _ in range(pieces)]
+        pos = 0
+        for word in words:
+            groups[min(int((pos + len(word) / 2) / target), pieces - 1)].append(word)
+            pos += len(word) + 1
+        groups = [g for g in groups if g]
+        cues = _timed(seg, groups, duration)
+        if pieces >= len(words) or all(len(c["text"]) <= max_chars and c["end"] - c["start"] <= max_seconds for c in cues):
+            return cues
+        pieces += 1
+
+
+def _timed(seg: dict, groups: list[list[str]], duration: float) -> list[dict]:
+    """Give each group of words a share of the segment's time, in proportion to its length in characters."""
+    total = sum(len(" ".join(g)) for g in groups)
+    out, start, done = [], seg["start"], 0
+    for i, g in enumerate(groups):
+        text = " ".join(g)
+        done += len(text)
+        end = seg["end"] if i == len(groups) - 1 else seg["start"] + duration * done / total
+        out.append({**seg, "start": start, "end": end, "text": text})
+        start = end
+    return out
+
+
+def to_srt(segments: list[dict], max_chars: int = 84, max_seconds: float = 7.0) -> str:
+    """SRT from Whisper's segments. Segments too long to read in one go are split into several captions,
+    and each caption is wrapped onto at most two lines."""
     entries = []
-    for i, seg in enumerate(segments, start=1):
+    cues = [cue for seg in segments for cue in split_long_segment(seg, max_chars, max_seconds)]
+    for i, seg in enumerate(cues, start=1):
         text = _label(seg) + seg["text"]
         if len(text) > max_chars // 2:
             words = text.split()

@@ -20,7 +20,7 @@ Getting usable output took more than calling Whisper:
 - **Urdu text comes out in mixed encodings.** Whisper switches between Arabic and Urdu code points for letters that look identical (ي/ی, ك/ک, ه/ہ). The text looks fine on screen but breaks search and word counts. `transcriber/text.py` normalises these to the standard Urdu forms.
 - **Word documents need to be right to left.** A plain `python-docx` export puts Urdu in a left-to-right paragraph, so punctuation ends up on the wrong side. The exporter marks paragraphs and runs as right to left, and sets the complex-script font and size, which is what Word actually uses for Urdu text.
 - **A transcript is only useful if you can check it.** Every transcript comes with an HTML viewer that plays the recording alongside the text, so a wrong word can be checked against the audio in one click.
-- **Subtitles and reading need different granularity.** SRT files use Whisper's short segments so captions stay on screen for a sensible time. The TXT and DOCX files merge segments into paragraphs, starting a new paragraph after a pause or when the speaker changes.
+- **Subtitles and reading need different granularity.** SRT files follow Whisper's own segments, and any segment too long to read in one go (Whisper sometimes returns a whole 30-second window as one) is split at word boundaries into captions of at most two lines and seven seconds. The TXT and DOCX files merge segments into paragraphs, starting a new paragraph after a pause or when the speaker changes.
 
 ## Pipeline
 
@@ -64,7 +64,7 @@ This writes four files to `outputs/`:
 
 - `lecture.html`: the interactive transcript shown above. It's a single file with no external dependencies: click a paragraph to jump to that point in the audio, search the whole transcript, and follow along as the current paragraph is highlighted (space bar plays and pauses). It plays the converted audio from `outputs/audio/`, so keep the folder together if you move it.
 - `lecture.txt`: paragraphs with timestamps
-- `lecture.srt`: subtitles from Whisper's original segments
+- `lecture.srt`: subtitles from Whisper's segments, with long ones split into caption-sized pieces
 - `lecture.docx`: a right-to-left Word document
 
 ![Searching the transcript](docs/viewer-search.png)
@@ -175,13 +175,13 @@ ruff check .
 pytest
 ```
 
-43 tests, run on Python 3.10, 3.12 and 3.13 (the version Google Colab uses). They don't download Whisper, so CI runs them in seconds:
+45 tests, run on Python 3.10, 3.12 and 3.13 (the version Google Colab uses). They don't download Whisper, so CI runs them in seconds:
 
 | File | Tests | Covers |
 |---|---|---|
 | `test_metrics.py` | 10 | edit distance, WER/CER, corpus-level weighting |
 | `test_cli.py` | 5 | flags over config, defaults, the shipped config, file names containing dots, `--version` |
-| `test_export.py` | 7 | timestamps, SRT format and line wrapping, TXT, right-to-left DOCX with the Urdu font applied |
+| `test_export.py` | 9 | timestamps, SRT format and line wrapping, long segments split into captions, TXT, right-to-left DOCX with the Urdu font applied |
 | `test_postprocess.py` | 5 | paragraph merging on pauses, length and speaker changes |
 | `test_text.py` | 5 | Arabic-to-Urdu letter forms, tatweel, scoring normalisation |
 | `test_evaluate.py` | 3 | manifest reading and the benchmark loop with a fake model |

@@ -1,7 +1,7 @@
 import docx
 from docx.oxml.ns import qn
 
-from transcriber.export import _make_rtl, timestamp, to_srt, to_txt, write_docx
+from transcriber.export import _make_rtl, split_long_segment, timestamp, to_srt, to_txt, write_docx
 
 PARAS = [
     {"start": 0.0, "end": 3.5, "text": "السلام علیکم", "speaker": "SPEAKER_00"},
@@ -26,9 +26,29 @@ def test_srt_format():
 
 
 def test_long_srt_lines_are_wrapped():
-    long = [{"start": 0, "end": 5, "text": " ".join(["لفظ"] * 30), "speaker": None}]
-    lines = to_srt(long).strip().splitlines()[2:]
+    seg = [{"start": 0, "end": 5, "text": " ".join(["لفظ"] * 20), "speaker": None}]
+    lines = to_srt(seg).strip().splitlines()[2:]
     assert len(lines) == 2
+
+
+def test_a_30_second_segment_becomes_several_captions():
+    words = [f"لفظ{i}" for i in range(60)]
+    seg = {"start": 10.0, "end": 40.0, "text": " ".join(words), "speaker": "SPEAKER_01"}
+    cues = split_long_segment(seg)
+    assert len(cues) >= 5  # at least one caption per 7 seconds
+    assert all(len(c["text"]) <= 84 and c["end"] - c["start"] <= 7.0 + 1e-9 for c in cues)
+    assert " ".join(c["text"] for c in cues) == seg["text"]  # nothing lost or reordered
+    assert cues[0]["start"] == 10.0 and abs(cues[-1]["end"] - 40.0) < 1e-9
+    assert all(a["end"] == b["start"] for a, b in zip(cues, cues[1:]))
+    assert all(c["speaker"] == "SPEAKER_01" for c in cues)
+
+    blocks = to_srt([seg]).strip().split("\n\n")
+    assert len(blocks) == len(cues)
+    assert all(len(b.splitlines()) <= 4 for b in blocks)  # number, times, at most two lines of text
+
+
+def test_short_segments_are_left_alone():
+    assert split_long_segment(PARAS[0]) == [PARAS[0]]
 
 
 def test_txt_contains_times_and_speakers():
